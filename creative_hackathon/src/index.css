@@ -1,0 +1,169 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 25% 95%;
+    --foreground: 220 30% 15%;
+
+    --card: 220 20% 92%;
+    --card-foreground: 220 30% 15%;
+
+    --popover: 220 20% 92%;
+    --popover-foreground: 220 30% 15%;
+
+    --primary: 190 100% 50%;
+    --primary-foreground: 220 50% 5%;
+
+    --secondary: 155 100% 50%;
+    --secondary-foreground: 220 50% 5%;
+
+    --muted: 220 15% 85%;
+    --muted-foreground: 220 10% 40%;
+
+    --accent: 155 100% 50%;
+    --accent-foreground: 220 50% 5%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 15% 80%;
+    --input: 220 15% 80%;
+    --ring: 190 100% 50%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 220 20% 92%;
+    --sidebar-foreground: 220 10% 30%;
+    --sidebar-primary: 190 100% 50%;
+    --sidebar-primary-foreground: 220 50% 5%;
+    --sidebar-accent: 220 15% 88%;
+    --sidebar-accent-foreground: 220 10% 30%;
+    --sidebar-border: 220 15% 80%;
+    --sidebar-ring: 190 100% 50%;
+
+    --neon-blue: 190 100% 50%;
+    --neon-green: 155 100% 50%;
+    --neon-blue-glow: 190 100% 50%;
+    --neon-green-glow: 155 100% 50%;
+    --lane-red: 0 85% 55%;
+    --lane-blue: 210 100% 55%;
+    --lane-green: 145 80% 45%;
+    --lane-yellow: 45 100% 55%;
+  }
+
+  .dark {
+    --background: 222 47% 6%;
+    --foreground: 210 40% 95%;
+
+    --card: 222 40% 10%;
+    --card-foreground: 210 40% 95%;
+
+    --popover: 222 40% 10%;
+    --popover-foreground: 210 40% 95%;
+
+    --primary: 190 100% 50%;
+    --primary-foreground: 222 47% 6%;
+
+    --secondary: 155 100% 50%;
+    --secondary-foreground: 222 47% 6%;
+
+    --muted: 222 30% 15%;
+    --muted-foreground: 215 20% 60%;
+
+    --accent: 155 100% 50%;
+    --accent-foreground: 222 47% 6%;
+
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 40% 95%;
+
+    --border: 222 30% 18%;
+    --input: 222 30% 18%;
+    --ring: 190 100% 50%;
+
+    --sidebar-background: 222 47% 8%;
+    --sidebar-foreground: 210 40% 90%;
+    --sidebar-primary: 190 100% 50%;
+    --sidebar-primary-foreground: 222 47% 6%;
+    --sidebar-accent: 222 30% 13%;
+    --sidebar-accent-foreground: 210 40% 90%;
+    --sidebar-border: 222 30% 15%;
+    --sidebar-ring: 190 100% 50%;
+
+    --neon-blue: 190 100% 50%;
+    --neon-green: 155 100% 50%;
+    --neon-blue-glow: 190 100% 50%;
+    --neon-green-glow: 155 100% 50%;
+    --lane-red: 0 85% 55%;
+    --lane-blue: 210 100% 55%;
+    --lane-green: 145 80% 45%;
+    --lane-yellow: 45 100% 55%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .glass-card {
+    @apply bg-card/60 backdrop-blur-xl border border-border/30 shadow-lg;
+  }
+
+  .neon-glow-blue {
+    box-shadow:
+      0 0 20px hsl(var(--neon-blue) / 0.3),
+      0 0 40px hsl(var(--neon-blue) / 0.15);
+  }
+
+  .neon-glow-green {
+    box-shadow:
+      0 0 20px hsl(var(--neon-green) / 0.3),
+      0 0 40px hsl(var(--neon-green) / 0.15);
+  }
+
+  .haptic-press {
+    @apply active:scale-95 transition-transform duration-75;
+  }
+}
+
+@keyframes pulse-neon {
+  0%,
+  100% {
+    box-shadow:
+      0 0 20px hsl(190 100% 50% / 0.4),
+      0 0 60px hsl(190 100% 50% / 0.2);
+  }
+  50% {
+    box-shadow:
+      0 0 30px hsl(190 100% 50% / 0.6),
+      0 0 80px hsl(190 100% 50% / 0.3);
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: translateX(-4px);
+  }
+  20%,
+  40%,
+  60%,
+  80% {
+    transform: translateX(4px);
+  }
+}

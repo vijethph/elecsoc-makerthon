@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PatchMaker Lab Channel Monitor</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #fff;
+      color: #1a1a1a;
+      margin: 0;
+      padding: 24px 32px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    .main {
+      display: flex;
+      gap: 32px;
+      flex: 1;
+      min-height: 0;
+    }
+    .left {
+      flex: 0 0 380px;
+    }
+    .right {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0 0 20px 0;
+      color: #1a1a1a;
+    }
+    .terminal {
+      height: 800px;
+      max-height: 800px;
+      min-height: 800px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #333;
+      border-radius: 6px;
+      background: #0c0c0c;
+      color: #e0e0e0;
+      font-family: ui-monospace, "Cascadia Code", "Consolas", "Liberation Mono", monospace;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .terminal-output {
+      flex: 1;
+      margin: 0;
+      padding: 12px;
+      overflow-y: auto;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .terminal-input-line {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 12px 12px;
+      border-top: 1px solid #333;
+    }
+    .terminal-prompt {
+      color: #7ed321;
+      margin-right: 4px;
+      user-select: none;
+    }
+    .terminal-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #e0e0e0;
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .terminal-input::placeholder {
+      color: #666;
+    }
+    .channels-grid {
+      display: flex;
+      gap: 24px;
+    }
+    .channel-col {
+      flex: 1;
+      min-width: 0;
+    }
+    .channel-col-header {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 10px;
+    }
+    .channel-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .channel-letter {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #1a1a1a;
+      min-width: 1.2em;
+    }
+    .channel-name {
+      font-size: 0.9rem;
+      color: #6b6b6b;
+      flex: 1;
+    }
+    .channel-value {
+      width: 80px;
+      height: 32px;
+      border: 1px solid #c8c8c8;
+      border-radius: 6px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      color: #1a1a1a;
+      flex-shrink: 0;
+    }
+    .status {
+      font-size: 0.8rem;
+      color: #6b6b6b;
+      margin-top: 16px;
+    }
+    .status.connected { color: #0a7b0a; }
+    .status.error { color: #c00; }
+    .send-message {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #e0e0e0;
+    }
+    .send-message-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 12px;
+    }
+    .send-message-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .send-message-row label {
+      font-size: 0.85rem;
+      color: #555;
+      min-width: 56px;
+    }
+    .send-message-row select,
+    .send-message-row input[type="number"] {
+      padding: 6px 10px;
+      border: 1px solid #c8c8c8;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    .send-message-row input[type="number"] {
+      width: 72px;
+    }
+    .send-message-btn {
+      margin-top: 10px;
+      padding: 8px 16px;
+      background: #1a1a1a;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .send-message-btn:hover {
+      background: #333;
+    }
+  </style>
+</head>
+<body>
+  <h1>PatchMaker Lab — Channel Monitor</h1>
+  <div class="main">
+    <div class="left">
+  <div id="channels" class="channels-grid">
+    <div class="channel-col">
+      <div class="channel-col-header">Input</div>
+      <div class="channel-row" data-channel="A"><span class="channel-letter">A</span><span class="channel-name">—</span><span class="channel-value" id="val-A">0</span></div>
+      <div class="channel-row" data-channel="B"><span class="channel-letter">B</span><span class="channel-name">—</span><span class="channel-value" id="val-B">0</span></div>
+      <div class="channel-row" data-channel="C"><span class="channel-letter">C</span><span class="channel-name">—</span><span class="channel-value" id="val-C">0</span></div>
+      <div class="channel-row" data-channel="D"><span class="channel-letter">D</span><span class="channel-name">—</span><span class="channel-value" id="val-D">0</span></div>
+      <div class="channel-row" data-channel="E"><span class="channel-letter">E</span><span class="channel-name">—</span><span class="channel-value" id="val-E">0</span></div>
+      <div class="channel-row" data-channel="F"><span class="channel-letter">F</span><span class="channel-name">—</span><span class="channel-value" id="val-F">0</span></div>
+      <div class="channel-row" data-channel="G"><span class="channel-letter">G</span><span class="channel-name">—</span><span class="channel-value" id="val-G">0</span></div>
+      <div class="channel-row" data-channel="H"><span class="channel-letter">H</span><span class="channel-name">—</span><span class="channel-value" id="val-H">0</span></div>
+    </div>
+    <div class="channel-col">
+      <div class="channel-col-header">Output</div>
+      <div class="channel-row" data-channel="I"><span class="channel-letter">I</span><span class="channel-name">—</span><span class="channel-value" id="val-I">0</span></div>
+      <div class="channel-row" data-channel="J"><span class="channel-letter">J</span><span class="channel-name">—</span><span class="channel-value" id="val-J">0</span></div>
+      <div class="channel-row" data-channel="K"><span class="channel-letter">K</span><span class="channel-name">—</span><span class="channel-value" id="val-K">0</span></div>
+      <div class="channel-row" data-channel="L"><span class="channel-letter">L</span><span class="channel-name">—</span><span class="channel-value" id="val-L">0</span></div>
+      <div class="channel-row" data-channel="M"><span class="channel-letter">M</span><span class="channel-name">—</span><span class="channel-value" id="val-M">0</span></div>
+      <div class="channel-row" data-channel="N"><span class="channel-letter">N</span><span class="channel-name">—</span><span class="channel-value" id="val-N">0</span></div>
+      <div class="channel-row" data-channel="O"><span class="channel-letter">O</span><span class="channel-name">—</span><span class="channel-value" id="val-O">0</span></div>
+      <div class="channel-row" data-channel="P"><span class="channel-letter">P</span><span class="channel-name">—</span><span class="channel-value" id="val-P">0</span></div>
+    </div>
+  </div>
+  <div class="send-message">
+    <div class="send-message-title">Send to serial</div>
+    <div class="send-message-row">
+      <label>Type</label>
+      <select id="send-type">
+        <option value="INPUT">Input</option>
+        <option value="OUTPUT">Output</option>
+      </select>
+    </div>
+    <div class="send-message-row">
+      <label>Channel</label>
+      <select id="send-channel">
+        <option value="A">A</option>
+        <option value="B">B</option>
+        <option value="C">C</option>
+        <option value="D">D</option>
+        <option value="E">E</option>
+        <option value="F">F</option>
+        <option value="G">G</option>
+        <option value="H">H</option>
+        <option value="I">I</option>
+        <option value="J">J</option>
+        <option value="K">K</option>
+        <option value="L">L</option>
+        <option value="M">M</option>
+        <option value="N">N</option>
+        <option value="O">O</option>
+        <option value="P">P</option>
+      </select>
+    </div>
+    <div class="send-message-row">
+      <label>Value</label>
+      <input type="number" id="send-value" min="0" max="255" value="0" />
+    </div>
+    <button type="button" class="send-message-btn" id="send-message-btn">Send</button>
+  </div>
+  <p id="status" class="status">Connecting…</p>
+    </div>
+    <div class="right">
+      <div class="terminal" id="terminal">
+        <pre class="terminal-output" id="terminal-output"></pre>
+        <div class="terminal-input-line">
+          <span class="terminal-prompt">&gt;&nbsp;</span>
+          <input type="text" class="terminal-input" id="terminal-input" autocomplete="off" spellcheck="false" placeholder="Type a command and press Enter…" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const WS_URL = "ws://127.0.0.1:8765";
+      const statusEl = document.getElementById("status");
+      const terminalOutput = document.getElementById("terminal-output");
+      const terminalInput = document.getElementById("terminal-input");
+      const CHANNELS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"];
+      let ws = null;
+
+      function setStatus(text, className) {
+        statusEl.textContent = text;
+        statusEl.className = "status " + (className || "");
+      }
+
+      function updateValuesFromChannels(channels) {
+        if (!Array.isArray(channels)) return;
+        for (const item of channels) {
+          const ch = item && item.Channel;
+          if (!ch || !CHANNELS.includes(ch)) continue;
+          const el = document.getElementById("val-" + ch);
+          if (el && item.Value !== undefined) el.textContent = String(item.Value);
+        }
+      }
+
+      function appendOutput(text) {
+        if (!terminalOutput) return;
+        terminalOutput.textContent += text;
+        requestAnimationFrame(function () {
+          terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        });
+      }
+
+      function appendSerial(line) {
+        if (line == null || line === "") return;
+        appendOutput(line + "\n");
+      }
+
+      function sendCommand(line) {
+        if (!ws || ws.readyState !== WebSocket.OPEN) return;
+        ws.send((line || "") + "\n");
+      }
+
+      function connect() {
+        ws = new WebSocket(WS_URL);
+        ws.onopen = function () {
+          setStatus("Connected", "connected");
+          if (terminalInput) terminalInput.focus();
+        };
+        ws.onmessage = function (ev) {
+          try {
+            const data = JSON.parse(ev.data);
+            if (data && typeof data.serial === "string") {
+              appendSerial(data.serial);
+            } else if (data && Array.isArray(data.channels)) {
+              updateValuesFromChannels(data.channels);
+            }
+          } catch (_) {}
+        };
+        ws.onclose = function () {
+          setStatus("Disconnected. Reconnecting…", "error");
+          setTimeout(connect, 2000);
+        };
+        ws.onerror = function () {
+          setStatus("WebSocket error", "error");
+        };
+      }
+
+      if (terminalInput) {
+        terminalInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            sendCommand(terminalInput.value);
+            terminalInput.value = "";
+          }
+        });
+        document.getElementById("terminal").addEventListener("click", function () {
+          terminalInput.focus();
+        });
+      }
+
+      var sendType = document.getElementById("send-type");
+      var sendChannel = document.getElementById("send-channel");
+      var sendValue = document.getElementById("send-value");
+      var sendBtn = document.getElementById("send-message-btn");
+      if (sendBtn && sendType && sendChannel && sendValue) {
+        sendBtn.addEventListener("click", function () {
+          var type = sendType.value;
+          var ch = sendChannel.value;
+          var val = Math.max(0, Math.min(255, parseInt(sendValue.value, 10) || 0));
+          sendValue.value = val;
+          var line = type + "," + ch + "," + val;
+          sendCommand(line);
+        });
+      }
+
+      connect();
+    })();
+  </script>
+</body>
+</html>
